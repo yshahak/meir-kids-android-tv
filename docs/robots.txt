@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://yshahak.github.io/meir-kids-android-tv/sitemap.xml

@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ערוץ מאיר לילדים לטלוויזיה — התקנת אפליקציה ל-Android TV, כרומקאסט וסטרימר שיאומי</title>
+  <meta name="description" content="אפליקציית קוד פתוח פשוטה ונקייה לצפייה בערוץ מאיר לילדים בטלוויזיה (Android TV, Google TV, Chromecast, Xiaomi). התקנה מהירה עם קוד Downloader 6698345 והתחברות ב-QR. למנויים משלמים בלבד.">
+  <link rel="canonical" href="https://yshahak.github.io/meir-kids-android-tv/">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#0b0f1a">
+
+  <meta property="og:title" content="ערוץ מאיר לילדים לטלוויזיה — התקנת אפליקציה ל-Android TV, כרומקאסט וסטרימר שיאומי">
+  <meta property="og:description" content="אפליקציית קוד פתוח פשוטה ונקייה לצפייה בערוץ מאיר לילדים בטלוויזיה (Android TV, Google TV, Chromecast, Xiaomi). התקנה מהירה עם קוד Downloader 6698345 והתחברות ב-QR. למנויים משלמים בלבד.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://yshahak.github.io/meir-kids-android-tv/">
+  <meta property="og:image" content="https://yshahak.github.io/meir-kids-android-tv/screenshots/home.jpg">
+  <meta property="og:locale" content="he_IL">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "ערוץ מאיר לילדים לטלוויזיה",
+    "operatingSystem": "Android TV, Google TV",
+    "applicationCategory": "EntertainmentApplication",
+    "isAccessibleForFree": true,
+    "inLanguage": "he",
+    "url": "https://yshahak.github.io/meir-kids-android-tv/",
+    "downloadUrl": "https://github.com/yshahak/meir-kids-android-tv/releases/download/v1.1/meirkids-tv-v1.1.apk",
+    "softwareVersion": "1.1",
+    "license": "https://github.com/yshahak/meir-kids-android-tv/blob/main/LICENSE",
+    "screenshot": "https://yshahak.github.io/meir-kids-android-tv/screenshots/home.jpg"
+  }
+  </script>
+
+  <style>
+    :root{--bg:#0b0f1a;--card:#141a2b;--card2:#1b2236;--line:#26304a;--text:#eef1f8;--muted:#a7b0c6;--accent:#ff5a3c;--accent2:#ffb347;--focus:#ffffff}
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,#1d2742 0%,var(--bg) 60%);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Heebo","Arial Hebrew",Arial,sans-serif;line-height:1.65;font-size:17px}
+    a{color:#8fc1ff}
+    a:focus-visible,.btn:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:3px;border-radius:6px}
+    .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+    header.top{padding:18px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+    header.top .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px}
+    .brand{font-weight:700;font-size:1.05rem;color:var(--text);text-decoration:none}
+    nav a{margin-inline-start:18px;color:var(--muted);text-decoration:none;font-size:.95rem}
+    nav a:hover{color:var(--text)}
+    .hero{padding:56px 0 32px;text-align:center}
+    h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.2;margin:0 0 14px}
+    .lead{font-size:1.15rem;color:var(--muted);max-width:760px;margin:0 auto 28px}
+    .code-badge{display:inline-block;background:linear-gradient(135deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:18px;padding:14px 30px;margin:0 0 24px;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+    .code-badge small{display:block;color:var(--muted);font-size:.9rem}
+    .code-badge b{display:block;font-size:clamp(2.4rem,7vw,3.6rem);letter-spacing:.18em;direction:ltr;font-variant-numeric:tabular-nums;color:var(--accent2);line-height:1.15}
+    .cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+    .btn{display:inline-block;padding:12px 24px;border-radius:999px;text-decoration:none;font-weight:700;border:1px solid var(--line);color:var(--text);background:var(--card)}
+    .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+    .btn:hover{filter:brightness(1.1)}
+    .join{display:inline-block;margin:0 0 26px;padding:12px 22px;border-radius:14px;background:rgba(255,179,71,.10);border:1px solid rgba(255,179,71,.45);color:var(--text);font-size:1.05rem}
+    .join a{color:var(--accent2);font-weight:700;text-decoration:underline}
+    .note{color:var(--muted);font-size:.92rem;margin-top:16px}
+    section{padding:36px 0}
+    h2{font-size:clamp(1.5rem,3.5vw,2rem);margin:0 0 18px}
+    h3{font-size:1.2rem;margin:0 0 10px}
+    .shots{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+    .shots figure{margin:0}
+    .shots img{width:100%;height:auto;border-radius:14px;border:1px solid var(--line);display:block}
+    .shots figcaption{color:var(--muted);font-size:.92rem;margin-top:8px;text-align:center}
+    .features{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;list-style:none;padding:0;margin:0}
+    .features li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+    .features b{display:block;margin-bottom:4px}
+    .features span{color:var(--muted);font-size:.93rem}
+    .methods{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+    .method{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+    .method ol{padding-inline-start:22px;margin:10px 0 0}
+    .method li{margin:8px 0}
+    .dl-title{display:flex;align-items:center;gap:10px}
+    .dl-title img{width:36px;height:36px;border-radius:8px}
+    code,.kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;direction:ltr;unicode-bidi:embed;background:#0b1020;border:1px solid var(--line);border-radius:6px;padding:1px 7px;color:var(--accent2)}
+    details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 18px;margin:10px 0}
+    summary{cursor:pointer;font-weight:700}
+    details p{color:var(--muted);margin:10px 0 4px}
+    .disclaimer{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 22px;color:var(--muted)}
+    footer{border-top:1px solid rgba(255,255,255,.06);padding:26px 0 40px;color:var(--muted);font-size:.93rem;text-align:center}
+    @media (max-width:760px){.shots,.methods{grid-template-columns:1fr}.features{grid-template-columns:1fr 1fr}nav{display:none}}
+    @media (max-width:420px){.features{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <a class="brand" href="#top">ערוץ מאיר לילדים לטלוויזיה</a>
+      <nav aria-label="ניווט">
+        <a href="#features">יכולות</a>
+        <a href="#install">התקנה</a>
+        <a href="#faq">שאלות נפוצות</a>
+        <a href="https://github.com/yshahak/meir-kids-android-tv">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top" class="wrap">
+    <div class="hero">
+      <h1>ערוץ מאיר לילדים בטלוויזיה</h1>
+      <p class="lead">אפליקציית קוד פתוח פשוטה ונקייה לצפייה ב<b>ערוץ מאיר לילדים</b> על <b>Android TV</b> ו-<b>Google TV</b> — מתאימה לכרומקאסט (Chromecast), לסטרימר שיאומי (Xiaomi Mi Box / TV Stick) ולטלוויזיות חכמות עם אנדרואיד.</p>
+      <p class="join">אין לכם עדיין מנוי? <a href="https://join.meirkids.co.il/">הצטרפו לערוץ מאיר לילדים באתר הרשמי</a> — האפליקציה כאן רק משלימה חוויית צפייה נוחה בטלוויזיה עבור מנויים.</p>
+      <div class="code-badge">
+        <small>קוד התקנה ב-Downloader</small>
+        <b>6698345</b>
+      </div>
+      <div class="cta">
+        <a class="btn primary" href="https://github.com/yshahak/meir-kids-android-tv/releases/latest">הורדת קובץ ה-APK</a>
+        <a class="btn" href="https://github.com/yshahak/meir-kids-android-tv">קוד המקור ב-GitHub</a>
+      </div>
+      <p class="note">מיועדת ל<b>מנויים משלמים</b> של ערוץ מאיר לילדים בלבד. פרויקט לא רשמי.</p>
+    </div>
+
+    <section id="screenshots" aria-labelledby="shots-h">
+      <h2 id="shots-h">צילומי מסך</h2>
+      <div class="shots">
+        <figure>
+          <img src="screenshots/home.jpg" width="1280" height="720" alt="מסך הבית של האפליקציה: המשך צפייה והסדרות המובילות של ערוץ מאיר לילדים" loading="eager">
+          <figcaption>מסך הבית: המשך צפייה והסדרות המובילות</figcaption>
+        </figure>
+        <figure>
+          <img src="screenshots/top-series.jpg" width="1280" height="720" alt="הסדרות המובילות עם פוסטרים גדולים בטלוויזיה" loading="lazy">
+          <figcaption>הסדרות המובילות עם פוסטרים גדולים</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="features" aria-labelledby="feat-h">
+      <h2 id="feat-h">מה האפליקציה עושה</h2>
+      <ul class="features">
+        <li><b>המשך צפייה</b><span>כרטיס לכל סדרה עם פס התקדמות, שממשיך מהנקודה שבה עצרתם.</span></li>
+        <li><b>פוסטרים גדולים</b><span>מסך בית נקי עם סימון ברור של הפריט שנבחר בשלט.</span></li>
+        <li><b>קטנטנים</b><span>שורה ייעודית לתכנים של הקטנטנים.</span></li>
+        <li><b>פרשת שבוע</b><span>שורה ייעודית לתכני פרשת השבוע.</span></li>
+        <li><b>מעבר עונות</b><span>מעבר בין עונות בכפתורים גדולים, עם זיכרון העונה האחרונה בכל סדרה.</span></li>
+        <li><b>הפעלה אוטומטית של הפרק הבא</b><span>הפרק הבא מתחיל לבד עם ספירה לאחור.</span></li>
+        <li><b>התחברות ב-QR מהטלפון</b><span>סורקים את הקוד בטלפון ומתחברים בלי להקליד בשלט.</span></li>
+        <li><b>חיפוש בעברית</b><span>מחפשים סדרות ופרקים בעברית.</span></li>
+      </ul>
+    </section>
+
+    <section id="install" aria-labelledby="inst-h">
+      <h2 id="inst-h">התקנה</h2>
+      <div class="methods">
+        <div class="method">
+          <h3 class="dl-title"><img src="downloader-icon.png" width="36" height="36" alt="האייקון הכתום של Downloader by AFTVnews"> דרך 1: Downloader by AFTVnews</h3>
+          <ol>
+            <li>התקינו מהחנות של הטלוויזיה את <img src="downloader-icon.png" width="24" height="24" alt="" style="vertical-align:middle;border-radius:5px"> <a href="https://play.google.com/store/apps/details?id=com.esaba.downloader"><b>Downloader by AFTVnews</b></a>. שימו לב: זו האפליקציה עם האייקון הכתום של AFTVnews, ולא אפליקציה אחרת בשם Downloader.</li>
+            <li>ב-Downloader הקלידו את קוד ההורדה <code>6698345</code> ולחצו <b>Go</b>.</li>
+            <li>אם הטלוויזיה תבקש, אשרו ל-Downloader להתקין אפליקציות לא מוכרות. אם האפשרות לא מופיעה, נמצא אותה בהגדרות: <span dir="ltr">Settings → Apps → Special app access → Install unknown apps</span>.</li>
+            <li>אשרו <b>Install</b>.</li>
+          </ol>
+          <p class="note">אין צורך במצב מפתח. הקוד מוריד את קובץ ה-APK אוטומטית.</p>
+        </div>
+        <div class="method">
+          <h3>דרך 2: Send Files to TV</h3>
+          <ol>
+            <li>התקינו את <b>Send Files to TV</b> גם בטלוויזיה וגם בטלפון.</li>
+            <li><a href="https://github.com/yshahak/meir-kids-android-tv/releases/latest">הורידו את ה-APK</a> בטלפון ושלחו אותו לטלוויזיה דרך האפליקציה.</li>
+            <li>פתחו את הקובץ בטלוויזיה ואשרו התקנה. אם צריך, אשרו להתקין אפליקציות לא מוכרות.</li>
+          </ol>
+        </div>
+      </div>
+      <p class="note">בסיום, פתחו את <b>ערוץ מאיר</b> וסרקו את קוד ה-QR עם הטלפון כדי להתחבר עם פרטי המנוי. הטלפון צריך להיות מחובר לאותה רשת Wi-Fi.</p>
+    </section>
+
+    <section id="faq" aria-labelledby="faq-h">
+      <h2 id="faq-h">שאלות נפוצות</h2>
+      <details open>
+        <summary>האם האפליקציה עובדת על סטרימר שיאומי או על כרומקאסט?</summary>
+        <p>כן. האפליקציה מיועדת למכשירי Android TV ו-Google TV, כולל כרומקאסט עם Google TV, סטרימר שיאומי (Xiaomi Mi Box / TV Stick) וטלוויזיות חכמות עם אנדרואיד. היא אינה מתאימה לכרומקאסט ישן ללא Google TV, שאינו מאפשר התקנת אפליקציות.</p>
+      </details>
+      <details>
+        <summary>האם צריך מנוי לערוץ מאיר לילדים?</summary>
+        <p>כן. האפליקציה מיועדת למנויים משלמים בלבד ודורשת חשבון מנוי פעיל. היא אינה עוקפת מנוי, אינה מאחסנת ואינה מפיצה תוכן — היא מציגה את הקטלוג של האתר ומנגנת את הסרטונים מהמקורות הרשמיים דרך חשבון המנוי שלכם.</p>
+      </details>
+      <details>
+        <summary>האם האפליקציה רשמית?</summary>
+        <p>לא. זהו פרויקט קוד פתוח לא רשמי של צד שלישי, שאינו קשור לערוץ מאיר לילדים.</p>
+      </details>
+      <details>
+        <summary>איך מתחברים בלי להקליד בשלט?</summary>
+        <p>במסך ההתחברות בטלוויזיה מופיע קוד QR. סורקים אותו עם הטלפון, מקלידים את פרטי המנוי בדף שנפתח בטלפון — והטלוויזיה מתחברת. הטלפון והטלוויזיה צריכים להיות באותה רשת Wi-Fi. אפשר גם להקליד את הפרטים בשלט.</p>
+      </details>
+      <details>
+        <summary>איך מתקינים עם הקוד 6698345?</summary>
+        <p>מתקינים בטלוויזיה את Downloader by AFTVnews (האייקון הכתום), מקלידים <code>6698345</code>, לוחצים Go ומאשרים התקנה. פירוט מלא ב<a href="#install">סעיף ההתקנה</a>.</p>
+      </details>
+    </section>
+
+    <section aria-labelledby="disc-h">
+      <h2 id="disc-h">הבהרה ופרטיות</h2>
+      <div class="disclaimer">
+        <p>זהו פרויקט לא רשמי של צד שלישי, ואינו קשור לערוץ מאיר לילדים. כל שמות הסדרות, התמונות והסרטונים שייכים לבעלי הזכויות שלהם.</p>
+        <p>שם המשתמש והסיסמה נשלחים פעם אחת ישירות לאתר ערוץ מאיר ואינם נשמרים. האפליקציה שומרת רק את עוגיית ההתחברות של האתר. ההתחברות ב-QR מפעילה שרת קטן ברשת הביתית, רק בזמן שמסך ההתחברות פתוח. אין מעקב ואין שירותי צד שלישי.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      רישיון <a href="https://github.com/yshahak/meir-kids-android-tv/blob/main/LICENSE">MIT</a> · <a href="https://github.com/yshahak/meir-kids-android-tv">המאגר ב-GitHub</a>
+    </div>
+  </footer>
+</body>
+</html>
