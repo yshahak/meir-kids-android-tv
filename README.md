@@ -28,8 +28,6 @@
 
 ## התקנה
 
-הורידו את קובץ ה-APK מדף הגרסאות: [הגרסה האחרונה](https://github.com/yshahak/meir-kids-android-tv/releases/latest)
-
 ### דרך 1: עם Downloader (בלי מצב מפתח)
 
 1. התקינו מהחנות של הטלוויזיה את <img src="docs/downloader-icon.png" alt="Downloader by AFTVnews" width="32" height="32" align="absmiddle"> [**Downloader by AFTVnews**](https://play.google.com/store/apps/details?id=com.esaba.downloader). שימו לב: זו האפליקציה עם האייקון הכתום של AFTVnews, ולא אפליקציה אחרת בשם Downloader.
@@ -42,7 +40,7 @@
 ### דרך 2: עם Send Files to TV (בלי מצב מפתח)
 
 1. התקינו את **Send Files to TV** גם בטלוויזיה וגם בטלפון.
-2. הורידו את ה-APK בטלפון ושלחו אותו לטלוויזיה דרך האפליקציה.
+2. [הורידו את ה-APK](https://github.com/yshahak/meir-kids-android-tv/releases/latest) בטלפון ושלחו אותו לטלוויזיה דרך האפליקציה.
 3. פתחו את הקובץ בטלוויזיה ואשרו התקנה. אם צריך, אשרו להתקין אפליקציות לא מוכרות.
 
 בסיום, פתחו את **ערוץ מאיר** וסרקו את קוד ה-QR עם הטלפון כדי להתחבר עם פרטי המנוי. הטלפון צריך להיות מחובר לאותה רשת Wi-Fi.
