@@ -7,9 +7,15 @@ touched here; the app resolves them at play time for logged-in subscribers.
 
 TSV format (one record per line, tab separated, UTF-8):
   T  <topCount>
-  S  <setId> <slug> <title> <posterUrl> <episodeCount> <tags,comma,separated>
+  S  <setId> <slug> <title> <posterUrl> <episodeCount> <tags,comma,separated> [<totalViews>]
   N  <seasonNumber>              (0 = no season / "ללא עונה")
-  E  <idxNumber> <episodeNumber> <title>
+  E  <idxNumber> <episodeNumber> <title> [<views>]
+The trailing view counts are optional (older apps ignore extra columns).
+
+View counts: series pages render an empty <span class="series-lesson-views"
+data-series-lesson-view-id="<idx>"> badge per episode and fill it in with the page's own
+anonymous XHR POST /asp/ContentViews.asp (action=states&entityType=2&entityIds=...), in
+batches of 75. We call the same public endpoint (no login, no cookies).
 """
 import concurrent.futures as cf
 import html
@@ -17,6 +23,7 @@ import json
 import os
 import re
 import sys
+import time
 import urllib.parse
 
 import requests
@@ -49,6 +56,28 @@ def get(path):
 
 def strip(x):
     return html.unescape(re.sub(r"<[^>]+>|\s+", " ", x)).strip()
+
+
+def fetch_views(ids):
+    """{episodeIdx: views} via the site's public batch endpoint; missing/failed -> 0."""
+    ids = list(dict.fromkeys(ids))
+    out = {}
+    for i in range(0, len(ids), 75):
+        batch = ids[i:i + 75]
+        for attempt in range(4):
+            try:
+                r = S.post(BASE + "/asp/ContentViews.asp", timeout=60,
+                           data={"action": "states", "entityType": 2, "entityIds": ",".join(str(b) for b in batch)})
+                j = r.json()
+                if r.ok and j.get("success"):
+                    for k, v in (j.get("items") or {}).items():
+                        out[int(k)] = max(0, int(v or 0))
+                    break
+            except Exception as e:
+                if attempt == 3:
+                    print("warn: views batch failed:", e, file=sys.stderr)
+            time.sleep(0.4 * (attempt + 1))
+    return out
 
 
 def clean(x):
@@ -87,13 +116,14 @@ def main():
             eps.append((int(idx), strip(divs[0][1]) if divs else "", strip(divs[1][1]) if len(divs) > 1 else "",
                         img.group(1) if img else ""))
         tt = re.search(r"<title>(.*?)\|", t, re.S)
-        return sr, eps, (strip(tt.group(1)) if tt else None)
+        views = fetch_views([e[0] for e in eps])
+        return sr, eps, views, (strip(tt.group(1)) if tt else None)
 
     with cf.ThreadPoolExecutor(6) as ex:
         pages = list(ex.map(fetch, series.values()))
 
     out = []
-    for sr, eps, page_title in pages:
+    for sr, eps, views, page_title in pages:
         if not eps:
             continue
         title = sr["title"] or page_title or urllib.parse.unquote(sr["href"]).strip("/")[:-2].replace("-", " ")
@@ -113,7 +143,7 @@ def main():
             age[idx] = pos
             m = re.search(r"עונה (\d+) › פרק (\d+)$", crumb)
             sn, en = (int(m.group(1)), int(m.group(2))) if m else (0, 0)
-            seasons.setdefault(sn, []).append((en, idx, clean(t)))
+            seasons.setdefault(sn, []).append((en, idx, clean(t), views.get(idx, 0)))
         S_ = []
         for sn in sorted(seasons, key=lambda x: (x == 0, x)):
             L = seasons[sn]
@@ -123,13 +153,14 @@ def main():
                 L.sort(key=lambda e: (e[0], oldest_first(e)))
             else:  # the site labels many episodes "פרק 1": fall back to publication order
                 L.sort(key=oldest_first)
-            S_.append([sn, [[e[1], i + 1, e[2]] for i, e in enumerate(L)]])
+            S_.append([sn, [[e[1], i + 1, e[2], e[3]] for i, e in enumerate(L)]])
         tags = set(sr["tags"])
         if title in PARASHA:
             tags.add("parasha")
         slug = urllib.parse.unquote(sr["href"]).strip("/").rsplit("/v", 1)[0]
         out.append({"id": sid, "slug": clean(slug), "t": clean(title), "p": poster, "n": len(age),
-                    "tags": sorted(tags), "s": S_})
+                    "tags": sorted(tags), "s": S_,
+                    "v": sum(e[3] for _, es in S_ for e in es)})
 
     out.sort(key=lambda s: (FLAGSHIP.index(s["t"]) if s["t"] in FLAGSHIP else 99, -s["n"]))
     total = sum(s["n"] for s in out)
@@ -142,10 +173,10 @@ def main():
         json.dump(cat, f, ensure_ascii=False, separators=(",", ":"))
     lines = [f"T\t{cat['top']}"]
     for s in out:
-        lines.append("\t".join(["S", str(s["id"]), s["slug"], s["t"], s["p"], str(s["n"]), ",".join(s["tags"])]))
+        lines.append("\t".join(["S", str(s["id"]), s["slug"], s["t"], s["p"], str(s["n"]), ",".join(s["tags"]), str(s["v"])]))
         for sn, eps in s["s"]:
             lines.append(f"N\t{sn}")
-            lines.extend(f"E\t{idx}\t{num}\t{t}" for idx, num, t in eps)
+            lines.extend(f"E\t{idx}\t{num}\t{t}\t{v}" for idx, num, t, v in eps)
     tsv = "\n".join(lines) + "\n"
     for path in (os.path.join(OUT_DIR, "catalog.tsv"), ASSET):
         os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -153,6 +184,8 @@ def main():
             f.write(tsv)
     kt = [s["t"] for s in out if "ktantanim" in s["tags"]]
     pa = [s["t"] for s in out if "parasha" in s["tags"]]
+    nz = sum(1 for s in out for _, es in s["s"] for e in es if e[3] > 0)
+    print(f"series with views={sum(1 for s in out if s['v'] > 0)} episodes with views={nz}")
     print(f"series={len(out)} episodes={total} ktantanim={len(kt)} parasha={len(pa)} tsv_bytes={len(tsv.encode())}")
     print("ktantanim:", ", ".join(kt))
     print("parasha:", ", ".join(pa))

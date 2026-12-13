@@ -5,15 +5,30 @@ import android.util.Log
 import java.io.BufferedReader
 import java.io.File
 
-class Episode(val idx: Long, val num: Int, val title: String, val season: Int, val seasonIndex: Int, val posInSeason: Int, val series: Series) {
+class Episode(val idx: Long, val num: Int, val title: String, val season: Int, val seasonIndex: Int, val posInSeason: Int, val series: Series, val views: Long = 0L) {
     val thumb get() = "https://meirkids.co.il/uploadimages/${series.id}/vod_kids_${idx}_nvb.jpg"
     val badge get() = if (season > 0) "עונה $season · פרק $num" else "פרק $num"
 }
 class Season(val num: Int, val eps: MutableList<Episode> = mutableListOf()) {
     val label get() = if (num == 0) "ללא עונה" else "עונה $num"
 }
-class Series(val id: Int, val slug: String, val title: String, val poster: String, val count: Int, val tags: Set<String>) {
+class Series(val id: Int, val slug: String, val title: String, val poster: String, val count: Int, val tags: Set<String>, val views: Long = 0L) {
     val seasons = mutableListOf<Season>()
+}
+
+/** Short Hebrew view count for TV: null when unknown/zero, "840 צפיות", "1.2K צפיות", "12K צפיות", "1.4M צפיות". */
+fun formatViews(views: Long): String? {
+    if (views <= 0L) return null
+    fun short(v: Long, unit: Long, suffix: String): String {
+        val tenths = v * 10 / unit // truncate, never round up into the next unit
+        return if (tenths >= 100) "${tenths / 10}$suffix" else if (tenths % 10 == 0L) "${tenths / 10}$suffix" else "${tenths / 10}.${tenths % 10}$suffix"
+    }
+    val s = when {
+        views < 1_000L -> views.toString()
+        views < 1_000_000L -> short(views, 1_000L, "K")
+        else -> short(views, 1_000_000L, "M")
+    }
+    return "$s צפיות"
 }
 
 class CatalogData(val series: List<Series>, val topCount: Int) {
@@ -67,13 +82,13 @@ object Catalog {
                 "T" -> top = f[1].toInt()
                 "S" -> {
                     val tags = if (f.size > 6 && f[6].isNotBlank()) f[6].split(',').toSet() else emptySet()
-                    s = Series(f[1].toInt(), f[2], f[3], f[4], f[5].toInt(), tags).also { out.add(it) }
+                    s = Series(f[1].toInt(), f[2], f[3], f[4], f[5].toInt(), tags, f.getOrNull(7)?.trim()?.toLongOrNull()?.coerceAtLeast(0L) ?: 0L).also { out.add(it) }
                     season = null
                 }
                 "N" -> season = Season(f[1].toInt()).also { s!!.seasons.add(it) }
                 "E" -> {
                     val se = season!!; val sr = s!!
-                    se.eps.add(Episode(f[1].toLong(), f[2].toInt(), f[3], se.num, sr.seasons.size - 1, se.eps.size, sr))
+                    se.eps.add(Episode(f[1].toLong(), f[2].toInt(), f[3], se.num, sr.seasons.size - 1, se.eps.size, sr, f.getOrNull(4)?.trim()?.toLongOrNull()?.coerceAtLeast(0L) ?: 0L))
                 }
             }
         }

@@ -29,7 +29,7 @@ class SeriesActivity : AppCompatActivity() {
         findViewById<ImageView>(R.id.poster).apply { clipToOutline = true; load(series.poster) }
         findViewById<TextView>(R.id.title).text = series.title
         val ns = series.seasons.count { it.num > 0 }
-        findViewById<TextView>(R.id.sub).text = (if (ns > 0) "$ns עונות · " else "") + "${series.count} פרקים"
+        findViewById<TextView>(R.id.sub).text = (if (ns > 0) "$ns עונות · " else "") + listOfNotNull("${series.count} פרקים", formatViews(series.views)).joinToString(" · ")
 
         episodes = findViewById(R.id.episodes)
         episodes.layoutManager = GridLayoutManager(this, 3)
@@ -67,7 +67,7 @@ class SeriesActivity : AppCompatActivity() {
         val season = series.seasons[current]
         epAdapter.items = season.eps.map { ep ->
             val p = ProgressStore.get(this, ep.idx)
-            Tile("e${ep.idx}", ep.thumb, ep.title, badge = "פרק ${ep.num}", progress = p?.fraction, watched = p?.watched == true,
+            Tile("e${ep.idx}", ep.thumb, ep.title, badge = "פרק ${ep.num}", meta = formatViews(ep.views), progress = p?.fraction, watched = p?.watched == true,
                 onClick = { Nav.play(this, ep) })
         }
         if (focusFirst) {
