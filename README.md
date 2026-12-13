@@ -51,22 +51,6 @@
 - ההתחברות ב-QR מפעילה שרת קטן ברשת הביתית, רק בזמן שמסך ההתחברות פתוח.
 - אין מעקב ואין שירותי צד שלישי.
 
-## בנייה מקוד מקור
-
-נדרשים JDK 17 ו-Android SDK (platform 34, build-tools 34.0.0).
-
-</div>
-
-```bash
-./gradlew assembleDebug
-./gradlew assembleRelease
-./gradlew testDebugUnitTest
-```
-
-<div dir="rtl">
-
-לחתימת גרסת release אפשר להפנות עם `KEYSTORE_PROPERTIES` לקובץ שמור מחוץ למאגר, עם `storeFile`, `storePassword`, `keyAlias` ו-`keyPassword`. בלי הקובץ, הגרסה נחתמת במפתח ה-debug המקומי.
-
 ## עדכון קטלוג יומי
 
 הסקריפט `scripts/build_catalog.py` בונה את `catalog/catalog.tsv` ואת `catalog/catalog.json` מדפים ציבוריים בלבד, בלי התחברות. תהליך GitHub Actions מריץ אותו כל יום ומעדכן את הקטלוג במאגר אם הוא השתנה. האפליקציה בודקת אם יש קטלוג חדש לכל היותר פעם ב-6 שעות.
