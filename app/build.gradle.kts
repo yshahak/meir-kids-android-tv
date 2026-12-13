@@ -23,7 +23,7 @@ android {
         applicationId = "com.meirkids.tv"
         minSdk = 26
         targetSdk = 34
-        versionCode = 3
+        versionCode = 4
         versionName = "1.1"
         buildConfigField("String", "CATALOG_URL", "\"" + catalogUrl + "\"")
     }

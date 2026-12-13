@@ -15,7 +15,7 @@
         <TextView style="@style/LoginLabel" android:text="סיסמה" />
         <EditText android:id="@+id/pass" style="@style/LoginField" android:inputType="textPassword" android:imeOptions="actionDone" android:nextFocusDown="@+id/loginBtn" android:importantForAutofill="no" />
         <TextView android:id="@+id/loginBtn" style="@style/Pill" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_marginTop="26dp" android:text="התחברות" android:textSize="26sp" android:paddingStart="56dp" android:paddingEnd="56dp" />
+            android:layout_marginTop="26dp" android:nextFocusUp="@+id/pass" android:text="התחברות" android:textSize="26sp" android:paddingStart="56dp" android:paddingEnd="56dp" />
         <TextView android:id="@+id/msg" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp"
             android:textColor="@color/subtext" android:textSize="20sp" android:gravity="start" />
     </LinearLayout>

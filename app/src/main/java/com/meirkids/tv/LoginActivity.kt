@@ -62,7 +62,8 @@ class LoginActivity : AppCompatActivity() {
             url.text = "לא נמצא חיבור Wi-Fi"
             qr.visibility = View.INVISIBLE
         }
-        btn.post { user.requestFocus() }
+        // Do not focus a text field on launch, so the TV keyboard stays hidden and the QR is fully visible.
+        btn.post { btn.requestFocus() }
     }
 
     private fun goHome() {
