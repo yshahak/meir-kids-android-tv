@@ -1,0 +1,8 @@
+<resources>
+    <color name="bg">#0D0E14</color>
+    <color name="card">#181A24</color>
+    <color name="gold">#F5C518</color>
+    <color name="text">#FFFFFF</color>
+    <color name="subtext">#9EA3B8</color>
+    <color name="pill">#1E2130</color>
+</resources>

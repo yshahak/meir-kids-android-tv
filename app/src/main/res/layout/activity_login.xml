@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal"
+    android:background="@color/bg" android:layoutDirection="rtl" android:padding="56dp" android:gravity="center_vertical">
+    <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical">
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+            <ImageView android:layout_width="64dp" android:layout_height="64dp" android:src="@mipmap/ic_launcher" android:importantForAccessibility="no"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="16dp"
+                android:text="ערוץ מאיר" android:textColor="#FFFFFF" android:textSize="40sp" android:textStyle="bold" />
+        </LinearLayout>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp"
+            android:text="התחברות עם פרטי המנוי של ערוץ מאיר לילדים" android:textColor="@color/subtext" android:textSize="22sp" android:gravity="start" />
+        <TextView style="@style/LoginLabel" android:text="שם משתמש" />
+        <EditText android:id="@+id/user" style="@style/LoginField" android:inputType="text" android:imeOptions="actionNext" android:nextFocusDown="@+id/pass" android:importantForAutofill="no" />
+        <TextView style="@style/LoginLabel" android:text="סיסמה" />
+        <EditText android:id="@+id/pass" style="@style/LoginField" android:inputType="textPassword" android:imeOptions="actionDone" android:nextFocusDown="@+id/loginBtn" android:importantForAutofill="no" />
+        <TextView android:id="@+id/loginBtn" style="@style/Pill" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="26dp" android:text="התחברות" android:textSize="26sp" android:paddingStart="56dp" android:paddingEnd="56dp" />
+        <TextView android:id="@+id/msg" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp"
+            android:textColor="@color/subtext" android:textSize="20sp" android:gravity="start" />
+    </LinearLayout>
+    <View android:layout_width="2dp" android:layout_height="420dp" android:layout_marginStart="48dp" android:layout_marginEnd="48dp" android:background="#262938" />
+    <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center_horizontal">
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="📱 או סרקו עם הטלפון"
+            android:textColor="#FFFFFF" android:textSize="28sp" android:textStyle="bold" />
+        <ImageView android:id="@+id/qr" android:layout_width="280dp" android:layout_height="280dp" android:layout_marginTop="18dp"
+            android:background="#FFFFFF" android:padding="8dp" android:importantForAccessibility="no" />
+        <TextView android:id="@+id/qrUrl" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="14dp"
+            android:textColor="@color/gold" android:textSize="26sp" android:textStyle="bold" android:textDirection="ltr" />
+        <TextView android:layout_width="320dp" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:gravity="center"
+            android:text="הטלפון צריך להיות מחובר לאותה רשת Wi-Fi" android:textColor="@color/subtext" android:textSize="18sp" />
+    </LinearLayout>
+</LinearLayout>

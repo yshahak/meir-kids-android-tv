@@ -1,0 +1,29 @@
+# Build outputs
+build/
+app/build/
+.gradle/
+.kotlin/
+captures/
+*.apk
+*.aab
+output-metadata.json
+
+# Local machine / IDE
+local.properties
+.idea/
+*.iml
+.DS_Store
+
+# Secrets - never commit
+secrets.properties
+keystore.properties
+*.keystore
+*.jks
+*.p12
+cookies.pkl
+*.pkl
+.env
+
+# Scratch
+shots/
+__pycache__/

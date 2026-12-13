@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/scroll" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@color/bg" android:layoutDirection="rtl" android:fillViewport="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:paddingTop="24dp" android:paddingBottom="48dp"
+        android:clipChildren="false" android:clipToPadding="false" android:descendantFocusability="afterDescendants">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal" android:gravity="center_vertical" android:paddingStart="48dp" android:paddingEnd="48dp">
+            <ImageView android:layout_width="56dp" android:layout_height="56dp" android:src="@mipmap/ic_launcher" android:importantForAccessibility="no"/>
+            <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                android:layout_marginStart="16dp" android:text="ערוץ מאיר" android:textColor="#FFFFFF" android:textSize="38sp" android:textStyle="bold" android:gravity="start" />
+            <TextView android:id="@+id/logoutBtn" style="@style/SmallPill" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="14dp" android:text="התנתקות" />
+            <TextView android:id="@+id/searchBtn" style="@style/Pill" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🔍  חיפוש" />
+        </LinearLayout>
+        <TextView android:id="@+id/continueLabel" style="@style/SectionTitle" android:text="המשך צפייה" />
+        <androidx.recyclerview.widget.RecyclerView android:id="@+id/continueRow" style="@style/Row" />
+        <TextView style="@style/SectionTitle" android:text="הסדרות המובילות" />
+        <androidx.recyclerview.widget.RecyclerView android:id="@+id/topRow" style="@style/Row" />
+        <TextView android:id="@+id/ktanLabel" style="@style/SectionTitle" android:text="קטנטנים" />
+        <androidx.recyclerview.widget.RecyclerView android:id="@+id/ktanRow" style="@style/Row" />
+        <TextView android:id="@+id/parashaLabel" style="@style/SectionTitle" android:text="פרשת שבוע" />
+        <androidx.recyclerview.widget.RecyclerView android:id="@+id/parashaRow" style="@style/Row" />
+        <TextView style="@style/SectionTitle" android:text="כל הסדרות" />
+        <androidx.recyclerview.widget.RecyclerView android:id="@+id/allGrid"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:paddingStart="34dp" android:paddingEnd="34dp" android:clipChildren="false" android:clipToPadding="false"
+            android:nestedScrollingEnabled="false" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

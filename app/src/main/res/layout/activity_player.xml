@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:background="#000000">
+    <androidx.media3.ui.PlayerView android:id="@+id/playerView"
+        android:layout_width="match_parent" android:layout_height="match_parent" android:layoutDirection="ltr"
+        app:show_buffering="when_playing" />
+    <LinearLayout android:id="@+id/topBar" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_gravity="top" android:orientation="horizontal" android:gravity="center_vertical"
+        android:background="@drawable/top_gradient" android:layoutDirection="rtl"
+        android:paddingStart="48dp" android:paddingEnd="48dp" android:paddingTop="28dp" android:paddingBottom="48dp" android:visibility="gone">
+        <TextView android:id="@+id/epTitle" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:textColor="#FFFFFF" android:textSize="28sp" android:textStyle="bold" android:gravity="start" android:maxLines="2" />
+        <TextView android:id="@+id/nextBtn" style="@style/Pill" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="פרק הבא ⏭" />
+    </LinearLayout>
+    <TextView android:id="@+id/status" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_gravity="center" android:gravity="center" android:padding="28dp"
+        android:textColor="#FFFFFF" android:textSize="30sp" android:textDirection="rtl" android:text="טוען פרק..." />
+    <LinearLayout android:id="@+id/nextOverlay" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end" android:layout_margin="48dp" android:orientation="vertical"
+        android:background="@drawable/overlay_bg" android:padding="28dp" android:layoutDirection="rtl" android:visibility="gone">
+        <TextView android:id="@+id/nextText" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:maxWidth="560dp" android:textColor="#FFFFFF" android:textSize="26sp" android:textStyle="bold" android:gravity="start" />
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="18dp">
+            <TextView android:id="@+id/playNow" style="@style/Pill" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="▶ נגן עכשיו" />
+            <TextView android:id="@+id/cancelNext" style="@style/Pill" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="16dp" android:text="ביטול" />
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

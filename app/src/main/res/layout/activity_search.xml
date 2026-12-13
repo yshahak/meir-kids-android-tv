@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical"
+    android:background="@color/bg" android:layoutDirection="rtl" android:paddingTop="24dp">
+    <EditText android:id="@+id/query" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginStart="48dp" android:layout_marginEnd="48dp" android:hint="🔍 חפשו סדרה או פרק..."
+        android:textColorHint="@color/subtext" android:textColor="#FFFFFF" android:textSize="28sp"
+        android:background="@drawable/pill_bg" android:padding="18dp" android:singleLine="true" android:imeOptions="actionSearch"
+        android:textDirection="rtl" android:gravity="start|center_vertical" />
+    <TextView android:id="@+id/empty" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:padding="48dp" android:textColor="@color/subtext" android:textSize="24sp" android:gravity="center" android:visibility="gone" android:text="לא נמצאו תוצאות" />
+    <androidx.recyclerview.widget.RecyclerView android:id="@+id/results"
+        android:layout_width="match_parent" android:layout_height="match_parent"
+        android:paddingStart="34dp" android:paddingEnd="34dp" android:paddingTop="10dp" android:paddingBottom="40dp"
+        android:clipChildren="false" android:clipToPadding="false" />
+</LinearLayout>

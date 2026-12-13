@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical"
+    android:background="@color/bg" android:layoutDirection="rtl" android:paddingTop="24dp"
+    android:clipChildren="false" android:clipToPadding="false">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal"
+        android:gravity="center_vertical" android:paddingStart="48dp" android:paddingEnd="48dp">
+        <ImageView android:id="@+id/poster" android:layout_width="224dp" android:layout_height="126dp"
+            android:scaleType="centerCrop" android:background="@drawable/card_bg" android:importantForAccessibility="no" />
+        <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:orientation="vertical" android:layout_marginStart="28dp">
+            <TextView android:id="@+id/title" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:textColor="#FFFFFF" android:textSize="40sp" android:textStyle="bold" android:gravity="start" />
+            <TextView android:id="@+id/sub" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:textColor="@color/subtext" android:textSize="22sp" android:gravity="start" android:layout_marginTop="4dp" />
+        </LinearLayout>
+    </LinearLayout>
+    <androidx.recyclerview.widget.RecyclerView android:id="@+id/seasons"
+        android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp"
+        android:paddingStart="40dp" android:paddingEnd="40dp" android:clipToPadding="false" />
+    <androidx.recyclerview.widget.RecyclerView android:id="@+id/episodes"
+        android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:paddingStart="34dp" android:paddingEnd="34dp" android:paddingBottom="40dp" android:paddingTop="6dp"
+        android:clipChildren="false" android:clipToPadding="false" />
+</LinearLayout>

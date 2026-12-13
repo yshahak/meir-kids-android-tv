@@ -1,0 +1,13 @@
+# Media3, Coil, AndroidX and coroutines ship their own consumer rules; these are belt and braces.
+-keep class com.meirkids.tv.** { *; }
+-keep class androidx.media3.** { *; }
+-dontwarn androidx.media3.**
+-keep class com.google.zxing.** { *; }
+-keepclassmembers class kotlinx.coroutines.** { volatile <fields>; }
+-dontwarn kotlinx.coroutines.**
+-dontwarn okhttp3.**
+-dontwarn okio.**
+-dontwarn org.conscrypt.**
+-dontwarn org.bouncycastle.**
+-dontwarn org.openjsse.**
+-keepattributes *Annotation*, Signature, InnerClasses, EnclosingMethod
