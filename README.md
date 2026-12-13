@@ -3,9 +3,30 @@
 אפליקציית Android TV פשוטה, נקייה וידידותית לילדים עבור **מנויים משלמים** של ערוץ מאיר לילדים.
 A clean, kid-friendly Android TV client for **paying subscribers** of Meir Kids (meirkids.co.il).
 
-> ⚠️ **הבהרה / Disclaimer**
-> זהו פרויקט קהילתי לא רשמי (https://github.com/yshahak/meir-kids-android-tv), ואינו קשור לערוץ מאיר בשום צורה. האפליקציה אינה עוקפת מנוי, אינה מאחסנת ואינה מפיצה תוכן: היא רק מציגה את הקטלוג הציבורי של האתר ומנגנת את הסרטונים דרך חשבון המנוי שלכם, בדיוק כמו הדפדפן.
-> This is an unofficial third-party client, **not affiliated with or endorsed by Meir Kids**. It does not bypass subscriptions and does not host or redistribute any content. Videos are streamed from the official sources using your own subscriber account. If you are not a subscriber, please subscribe at meirkids.co.il.
+## 📸 צילומי מסך · Screenshots
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/home.jpg" alt="מסך הבית: המשך צפייה והסדרות המובילות · Home: Continue Watching and Top Series" width="100%"></td>
+    <td width="50%"><img src="docs/screenshots/top-series.jpg" alt="הסדרות המובילות עם פוסטרים גדולים · Top Series row with big posters" width="100%"></td>
+  </tr>
+</table>
+
+## ⚠️ הבהרה
+
+<div dir="rtl">
+
+זהו פרויקט קהילתי לא רשמי, ואינו קשור לערוץ מאיר בשום צורה.
+
+האפליקציה מיועדת למנויים משלמים בלבד. היא אינה עוקפת מנוי, אינה מאחסנת ואינה מפיצה תוכן: היא רק מציגה את הקטלוג הציבורי של האתר ומנגנת את הסרטונים דרך חשבון המנוי שלכם, בדיוק כמו הדפדפן.
+
+</div>
+
+## ⚠️ Disclaimer
+
+This is an unofficial third-party client, **not affiliated with or endorsed by Meir Kids**.
+
+It is intended for paying subscribers only. It does not bypass subscriptions and does not host or redistribute any content. Videos are streamed from the official sources using your own subscriber account, just like the web browser. If you are not a subscriber, please subscribe at [meirkids.co.il](https://meirkids.co.il/).
 
 ## מה יש באפליקציה · Features
 
