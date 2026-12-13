@@ -32,18 +32,12 @@
 
 ### דרך 1: עם Downloader (בלי מצב מפתח)
 
-1. התקינו מהחנות של הטלוויזיה את האפליקציה **Downloader**.
-2. כשהטלוויזיה תבקש, אשרו ל-Downloader להתקין אפליקציות לא מוכרות. אם האפשרות לא מופיעה, נמצא אותה בהגדרות: **Settings → Apps → Special app access → Install unknown apps**.
-3. פתחו את Downloader והקלידו את הקישור:
-</div>
+1. התקינו מהחנות של הטלוויזיה את האפליקציה **Downloader** של AFTVnews.
+2. ב-Downloader הקלידו את קוד ההורדה: **`6698345`** ולחצו **Go**.
+3. אם הטלוויזיה תבקש, אשרו ל-Downloader להתקין אפליקציות לא מוכרות. אם האפשרות לא מופיעה, נמצא אותה בהגדרות: **Settings → Apps → Special app access → Install unknown apps**.
+4. אשרו **Install**.
 
-```text
-https://github.com/yshahak/meir-kids-android-tv/releases/latest/download/meirkids-tv-v1.1.apk
-```
-
-<div dir="rtl">
-
-4. אשרו את ההתקנה.
+(הקוד `6698345` מפנה לקובץ: [הקישור הישיר ל-APK](https://github.com/yshahak/meir-kids-android-tv/releases/download/v1.1/meirkids-tv-v1.1.apk))
 
 ### דרך 2: עם Send Files to TV (בלי מצב מפתח)
 
