@@ -32,7 +32,7 @@
 
 ### דרך 1: עם Downloader (בלי מצב מפתח)
 
-1. התקינו מהחנות של הטלוויזיה את האפליקציה **Downloader** של AFTVnews.
+1. התקינו מהחנות של הטלוויזיה את <img src="docs/downloader-icon.png" alt="Downloader by AFTVnews" width="32" height="32" align="absmiddle"> [**Downloader by AFTVnews**](https://play.google.com/store/apps/details?id=com.esaba.downloader). שימו לב: זו האפליקציה עם האייקון הכתום של AFTVnews, ולא אפליקציה אחרת בשם Downloader.
 2. ב-Downloader הקלידו את קוד ההורדה: **`6698345`** ולחצו **Go**.
 3. אם הטלוויזיה תבקש, אשרו ל-Downloader להתקין אפליקציות לא מוכרות. אם האפשרות לא מופיעה, נמצא אותה בהגדרות: **Settings → Apps → Special app access → Install unknown apps**.
 4. אשרו **Install**.
@@ -46,21 +46,6 @@
 3. פתחו את הקובץ בטלוויזיה ואשרו התקנה. אם צריך, אשרו להתקין אפליקציות לא מוכרות.
 
 בסיום, פתחו את **ערוץ מאיר** וסרקו את קוד ה-QR עם הטלפון כדי להתחבר עם פרטי המנוי. הטלפון צריך להיות מחובר לאותה רשת Wi-Fi.
-
-### דרך 3: עם adb (למתקדמים)
-
-דורש הפעלת מצב מפתח ו-Wireless debugging בטלוויזיה.
-
-</div>
-
-```bash
-adb connect <tv-ip>:<port>
-adb install -r meirkids-tv-v1.1.apk
-```
-
-<div dir="rtl">
-
-> אם מותקנת גרסה שנחתמה במפתח אחר (למשל גרסה שבניתם בעצמכם), צריך להסיר אותה קודם עם `adb uninstall com.meirkids.tv`. הפעולה מוחקת את ההתחברות ואת היסטוריית הצפייה.
 
 ## פרטיות
 
