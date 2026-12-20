@@ -4,7 +4,7 @@
         <item name="android:layout_height">wrap_content</item>
         <item name="android:paddingStart">48dp</item>
         <item name="android:paddingEnd">48dp</item>
-        <item name="android:layout_marginTop">22dp</item>
+        <item name="android:layout_marginTop">18dp</item>
         <item name="android:textColor">#FFFFFF</item>
         <item name="android:textSize">28sp</item>
         <item name="android:textStyle">bold</item>
@@ -13,8 +13,10 @@
     <style name="Row">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:paddingStart">34dp</item>
-        <item name="android:paddingEnd">34dp</item>
+        <item name="android:paddingStart">38dp</item>
+        <item name="android:paddingEnd">38dp</item>
+        <item name="android:paddingTop">12dp</item>
+        <item name="android:paddingBottom">12dp</item>
         <item name="android:clipChildren">false</item>
         <item name="android:clipToPadding">false</item>
     </style>

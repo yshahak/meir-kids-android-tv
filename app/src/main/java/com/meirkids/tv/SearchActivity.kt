@@ -1,6 +1,7 @@
 package com.meirkids.tv
 
 import android.os.Bundle
+import android.os.LocaleList
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.View
@@ -21,26 +22,28 @@ class SearchActivity : AppCompatActivity() {
         rv.adapter = adapter
         val empty = findViewById<TextView>(R.id.empty)
         val q = findViewById<EditText>(R.id.query)
+        q.imeHintLocales = LocaleList.forLanguageTags("he")
         q.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
             override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
             override fun afterTextChanged(s: Editable?) {
-                val text = norm(s?.toString() ?: "")
+                val text = CatalogSearch.norm(s?.toString() ?: "")
                 adapter.items = if (text.isEmpty()) emptyList() else search(text)
                 empty.visibility = if (text.isNotEmpty() && adapter.items.isEmpty()) View.VISIBLE else View.GONE
             }
         })
         q.requestFocus()
     }
-    private fun norm(s: String) = s.trim().replace("-", " ").replace(Regex("\\s+"), " ")
+
     private fun search(t: String): List<Tile> {
-        val out = ArrayList<Tile>()
-        Catalog.series.filter { norm(it.title).contains(t) }.forEach { s ->
+        val r = CatalogSearch.search(Catalog.current(), t)
+        val out = ArrayList<Tile>(r.series.size + r.episodes.size)
+        r.series.forEach { s ->
             out.add(Tile("s${s.id}", s.poster, s.title, onClick = { Nav.series(this, s) }))
         }
-        for (s in Catalog.series) for (season in s.seasons) for (ep in season.eps) {
-            if (out.size >= 90) return out
-            if (norm(ep.title).contains(t)) out.add(Tile("e${ep.idx}", ep.thumb, ep.title, badge = s.title, onClick = { Nav.play(this, ep) }))
+        r.episodes.forEach { ep ->
+            val badge = if (ep.series.id >= 0) ep.series.title else "חגים"
+            out.add(Tile("e${ep.idx}", ep.thumb, ep.title, badge = badge, onClick = { Nav.play(this, ep) }))
         }
         return out
     }

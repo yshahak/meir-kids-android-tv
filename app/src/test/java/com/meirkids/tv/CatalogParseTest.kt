@@ -52,6 +52,58 @@ class CatalogParseTest {
         for (s in d.series) assertEquals(s.views, s.seasons.sumOf { se -> se.eps.sumOf { it.views } })
     }
 
+    @Test fun bundledCatalogHasHolidaysAndAllResolve() {
+        val d = bundled()
+        Catalog.replace(d)
+        assertEquals(8, d.holidays.size)
+        assertTrue(d.extraEpisodes.size >= 20)
+        for (h in d.holidays) {
+            assertTrue("holiday ${h.slug} has poster", h.poster.startsWith("https://"))
+            assertTrue("holiday ${h.slug} has episodes", h.episodeIds.size >= 15)
+            val resolved = d.holidayEpisodes(h)
+            assertEquals("all episode IDs resolve for ${h.slug}", h.episodeIds.size, resolved.size)
+        }
+        val extra = d.extraEpisodes.first()
+        assertNull("standalone extra has no next episode", Catalog.next(extra))
+        assertTrue("standalone extra has thumb", extra.thumb.startsWith("https://"))
+    }
+
+    @Test fun parsesHolidaysAndExtrasBackwardCompatible() {
+        val tsv = "T\t10\n" +
+            "S\t1\ta\tאסי\thttps://x/p.png\t1\t\t100\n" +
+            "N\t1\n" +
+            "E\t5\t1\tפרק ראשון\t100\n" +
+            "X\t99\tפיוט מיוחד\thttps://x/piyut.jpg\t420\n" +
+            "H\tNewYear\tראש השנה\thttps://x/ny.jpg\t5,99\n"
+        val d = tsv.reader().buffered().use { Catalog.parse(it) }
+        assertEquals(1, d.series.size)
+        assertEquals(1, d.extraEpisodes.size)
+        assertEquals(1, d.holidays.size)
+        val ny = d.byHoliday["NewYear"]!!
+        assertEquals("ראש השנה", ny.title)
+        val eps = d.holidayEpisodes(ny)
+        assertEquals(listOf(5L, 99L), eps.map { it.idx })
+        assertEquals("https://x/piyut.jpg", d.byIdx[99L]!!.thumb)
+        assertEquals(420L, d.byIdx[99L]!!.views)
+        assertEquals("חגים", d.byIdx[99L]!!.badge)
+        // Old format without X/H still parses cleanly
+        val old = "T\t10\nS\t1\ta\tA\thttps://x\t1\t\nN\t1\nE\t5\t1\tx\n".reader().buffered().use { Catalog.parse(it) }
+        assertTrue(old.holidays.isEmpty())
+        assertTrue(old.extraEpisodes.isEmpty())
+    }
+
+    @Test fun searchFindsSeriesEpisodesAndHolidayExtras() {
+        val d = bundled()
+        val rSeries = CatalogSearch.search(d, "אסי טוביה")
+        assertTrue(rSeries.series.any { it.title == "אסי טוביה וחברים" })
+        val rDash = CatalogSearch.search(d, "חנוכה")
+        assertTrue(rDash.episodes.isNotEmpty())
+        val rExtra = CatalogSearch.search(d, "אדון הסליחות")
+        assertTrue(rExtra.episodes.any { it.title.contains("אדון הסליחות") })
+        val rEmpty = CatalogSearch.search(d, "   ")
+        assertTrue(rEmpty.series.isEmpty() && rEmpty.episodes.isEmpty())
+    }
+
     @Test fun parsesViewsWhenPresent() {
         val tsv = "T\t10\nS\t1\ta\tA\thttps://x\t2\tpopular,action\t1500\nN\t1\nE\t5\t1\tx\t1000\nE\t6\t2\ty\t500\n"
         val d = tsv.reader().buffered().use { Catalog.parse(it) }

@@ -10,7 +10,7 @@ import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import coil.load
 
-class Tile(
+data class Tile(
     val key: String,
     val image: String,
     val title: String,
@@ -18,14 +18,14 @@ class Tile(
     val meta: String? = null,
     val progress: Double? = null,
     val watched: Boolean = false,
-    val onClick: () -> Unit,
     val onFocus: (() -> Unit)? = null,
+    val onClick: () -> Unit
 )
 
 class TileAdapter(private val widthDp: Int? = null) : RecyclerView.Adapter<TileAdapter.VH>() {
     var items: List<Tile> = emptyList()
         set(v) {
-            val same = v.size == field.size && v.indices.all { v[it].key == field[it].key }
+            val same = field.size == v.size && field.indices.all { field[it].key == v[it].key }
             field = v
             if (same) notifyItemRangeChanged(0, v.size) else notifyDataSetChanged()
         }
@@ -55,7 +55,7 @@ class TileAdapter(private val widthDp: Int? = null) : RecyclerView.Adapter<TileA
         h.title.text = t.title
         h.meta.visibility = if (t.meta != null) View.VISIBLE else View.GONE
         h.meta.text = t.meta ?: ""
-        Ui.dp(h.grad, if (t.meta != null) 96 else 72).let { px -> h.grad.layoutParams = h.grad.layoutParams.apply { height = px } }
+        Ui.dp(h.grad, if (t.meta != null) 108 else 88).let { px -> h.grad.layoutParams = h.grad.layoutParams.apply { height = px } }
         h.badge.visibility = if (t.badge != null) View.VISIBLE else View.GONE
         h.badge.text = t.badge ?: ""
         h.watched.visibility = if (t.watched) View.VISIBLE else View.GONE

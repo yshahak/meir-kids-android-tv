@@ -5,9 +5,23 @@ import android.util.Log
 import java.io.BufferedReader
 import java.io.File
 
-class Episode(val idx: Long, val num: Int, val title: String, val season: Int, val seasonIndex: Int, val posInSeason: Int, val series: Series, val views: Long = 0L) {
-    val thumb get() = "https://meirkids.co.il/uploadimages/${series.id}/vod_kids_${idx}_nvb.jpg"
-    val badge get() = if (season > 0) "עונה $season · פרק $num" else "פרק $num"
+class Episode(
+    val idx: Long,
+    val num: Int,
+    val title: String,
+    val season: Int,
+    val seasonIndex: Int,
+    val posInSeason: Int,
+    val series: Series,
+    val views: Long = 0L,
+    val thumbOverride: String? = null
+) {
+    val thumb get() = thumbOverride ?: "https://meirkids.co.il/uploadimages/${series.id}/vod_kids_${idx}_nvb.jpg"
+    val badge get() = when {
+        season > 0 -> "עונה $season · פרק $num"
+        num > 0 -> "פרק $num"
+        else -> "חגים"
+    }
 }
 class Season(val num: Int, val eps: MutableList<Episode> = mutableListOf()) {
     val label get() = if (num == 0) "ללא עונה" else "עונה $num"
@@ -15,6 +29,7 @@ class Season(val num: Int, val eps: MutableList<Episode> = mutableListOf()) {
 class Series(val id: Int, val slug: String, val title: String, val poster: String, val count: Int, val tags: Set<String>, val views: Long = 0L) {
     val seasons = mutableListOf<Season>()
 }
+class Holiday(val slug: String, val title: String, val poster: String, val episodeIds: List<Long>)
 
 /** Short Hebrew view count for TV: null when unknown/zero, "840 צפיות", "1.2K צפיות", "12K צפיות", "1.4M צפיות". */
 fun formatViews(views: Long): String? {
@@ -31,11 +46,54 @@ fun formatViews(views: Long): String? {
     return "$s צפיות"
 }
 
-class CatalogData(val series: List<Series>, val topCount: Int) {
+class CatalogData(
+    val series: List<Series>,
+    val topCount: Int,
+    val holidays: List<Holiday> = emptyList(),
+    val extraEpisodes: List<Episode> = emptyList()
+) {
     val byId = series.associateBy { it.id }
-    val byIdx = HashMap<Long, Episode>(4096).apply { series.forEach { s -> s.seasons.forEach { se -> se.eps.forEach { put(it.idx, it) } } } }
+    val byHoliday = holidays.associateBy { it.slug }
+    val byIdx = HashMap<Long, Episode>(4096).apply {
+        series.forEach { s -> s.seasons.forEach { se -> se.eps.forEach { put(it.idx, it) } } }
+        extraEpisodes.forEach { putIfAbsent(it.idx, it) }
+    }
     val episodeCount get() = byIdx.size
     fun valid() = series.size >= CatalogConfig.MIN_SERIES && episodeCount >= CatalogConfig.MIN_EPISODES
+    fun holidayEpisodes(h: Holiday): List<Episode> = h.episodeIds.mapNotNull { byIdx[it] }
+}
+
+object CatalogSearch {
+    fun norm(s: String) = s.trim().replace("-", " ").replace(Regex("\\s+"), " ")
+
+    data class Result(val series: List<Series>, val episodes: List<Episode>)
+
+    fun search(data: CatalogData, rawQuery: String, maxTotal: Int = 90): Result {
+        val t = norm(rawQuery)
+        if (t.isEmpty()) return Result(emptyList(), emptyList())
+        val matchedSeries = data.series.filter { norm(it.title).contains(t) }
+        val matchedEpisodes = ArrayList<Episode>()
+        var count = matchedSeries.size
+        for (s in data.series) {
+            for (season in s.seasons) {
+                for (ep in season.eps) {
+                    if (count >= maxTotal) return Result(matchedSeries, matchedEpisodes)
+                    if (norm(ep.title).contains(t)) {
+                        matchedEpisodes.add(ep)
+                        count++
+                    }
+                }
+            }
+        }
+        for (ep in data.extraEpisodes) {
+            if (count >= maxTotal) break
+            if (norm(ep.title).contains(t)) {
+                matchedEpisodes.add(ep)
+                count++
+            }
+        }
+        return Result(matchedSeries, matchedEpisodes)
+    }
 }
 
 object Catalog {
@@ -45,7 +103,9 @@ object Catalog {
 
     val isLoaded get() = data != null
     val series: List<Series> get() = data!!.series
+    val holidays: List<Holiday> get() = data!!.holidays
     val topCount get() = data!!.topCount
+    fun current(): CatalogData = data!!
     fun tagged(tag: String) = series.filter { tag in it.tags }
 
     /** Cached remote catalog (filesDir) when present and valid, otherwise the bundled asset. */
@@ -72,6 +132,9 @@ object Catalog {
 
     fun parse(reader: BufferedReader): CatalogData {
         val out = ArrayList<Series>(80)
+        val extras = ArrayList<Episode>(32)
+        val holidays = ArrayList<Holiday>(10)
+        val extraSeries = Series(-1, "hagim", "חגים ומיוחדים", "", 0, emptySet(), 0L)
         var top = 10
         var s: Series? = null
         var season: Season? = null
@@ -90,12 +153,29 @@ object Catalog {
                     val se = season!!; val sr = s!!
                     se.eps.add(Episode(f[1].toLong(), f[2].toInt(), f[3], se.num, sr.seasons.size - 1, se.eps.size, sr, f.getOrNull(4)?.trim()?.toLongOrNull()?.coerceAtLeast(0L) ?: 0L))
                 }
+                "X" -> {
+                    val idx = f.getOrNull(1)?.trim()?.toLongOrNull() ?: return@forEachLine
+                    val title = f.getOrNull(2) ?: ""
+                    val thumb = f.getOrNull(3)?.takeIf { it.isNotBlank() }
+                    val views = f.getOrNull(4)?.trim()?.toLongOrNull()?.coerceAtLeast(0L) ?: 0L
+                    extras.add(Episode(idx, 0, title, 0, 0, extras.size, extraSeries, views, thumbOverride = thumb))
+                }
+                "H" -> {
+                    if (f.size < 5) return@forEachLine
+                    val ids = f[4].split(',').mapNotNull { it.trim().toLongOrNull() }
+                    if (ids.isNotEmpty()) holidays.add(Holiday(f[1], f[2], f[3], ids))
+                }
             }
         }
-        return CatalogData(out, top)
+        return CatalogData(out, top, holidays, extras)
     }
 
     fun series(id: Int) = data?.byId?.get(id)
+    fun holiday(slug: String) = data?.byHoliday?.get(slug)
+    fun holidayEpisodes(h: Holiday): List<Episode> = data?.holidayEpisodes(h) ?: emptyList()
     fun episode(idx: Long) = data?.byIdx?.get(idx)
-    fun next(ep: Episode): Episode? = ep.series.seasons[ep.seasonIndex].eps.getOrNull(ep.posInSeason + 1)
+    fun next(ep: Episode): Episode? {
+        if (ep.series.id < 0) return null
+        return ep.series.seasons.getOrNull(ep.seasonIndex)?.eps?.getOrNull(ep.posInSeason + 1)
+    }
 }

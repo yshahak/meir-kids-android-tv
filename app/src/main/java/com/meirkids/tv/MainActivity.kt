@@ -16,10 +16,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 class MainActivity : AppCompatActivity() {
-    private val continueAdapter = TileAdapter(widthDp = 340)
-    private val topAdapter = TileAdapter(widthDp = 300)
-    private val ktanAdapter = TileAdapter(widthDp = 300)
-    private val parashaAdapter = TileAdapter(widthDp = 300)
+    private val continueAdapter = TileAdapter(widthDp = 280)
+    private val topAdapter = TileAdapter(widthDp = 268)
+    private val ktanAdapter = TileAdapter(widthDp = 268)
+    private val parashaAdapter = TileAdapter(widthDp = 268)
+    private val holidaysAdapter = TileAdapter(widthDp = 268)
     private val allAdapter = TileAdapter()
     private lateinit var continueRow: RecyclerView
     private lateinit var continueLabel: TextView
@@ -38,6 +39,7 @@ class MainActivity : AppCompatActivity() {
         horizontal(findViewById(R.id.topRow), topAdapter)
         horizontal(findViewById(R.id.ktanRow), ktanAdapter)
         horizontal(findViewById(R.id.parashaRow), parashaAdapter)
+        horizontal(findViewById(R.id.holidaysRow), holidaysAdapter)
         findViewById<RecyclerView>(R.id.allGrid).apply { layoutManager = GridLayoutManager(this@MainActivity, 3); adapter = allAdapter }
         findViewById<View>(R.id.searchBtn).setOnClickListener { startActivity(Intent(this, SearchActivity::class.java)) }
         findViewById<View>(R.id.logoutBtn).setOnClickListener { confirmLogout() }
@@ -60,9 +62,21 @@ class MainActivity : AppCompatActivity() {
         topAdapter.items = Catalog.series.take(Catalog.topCount).map { seriesTile(it) }
         setRow(R.id.ktanLabel, R.id.ktanRow, ktanAdapter, Catalog.tagged("ktantanim"))
         setRow(R.id.parashaLabel, R.id.parashaRow, parashaAdapter, Catalog.tagged("parasha"))
+        bindHolidays()
         allAdapter.items = Catalog.series.map { seriesTile(it) }
         bound = true
         refreshContinue()
+    }
+
+    private fun bindHolidays() {
+        val list = Catalog.holidays
+        holidaysAdapter.items = list.map { h ->
+            val count = Catalog.holidayEpisodes(h).size
+            Tile("h" + h.slug, h.poster, h.title, meta = "$count סרטונים", onClick = { Nav.holiday(this, h) })
+        }
+        val vis = if (list.isEmpty()) View.GONE else View.VISIBLE
+        findViewById<View>(R.id.holidaysLabel).visibility = vis
+        findViewById<View>(R.id.holidaysRow).visibility = vis
     }
 
     private fun setRow(label: Int, row: Int, adapter: TileAdapter, list: List<Series>) {

@@ -2,15 +2,18 @@
 """Builds catalog/catalog.json + catalog/catalog.tsv from PUBLIC meirkids.co.il pages.
 
 No login, no cookies, no credentials: only the public home page, the public
-/ktantanim page and the public series pages are read. Video streams are NOT
-touched here; the app resolves them at play time for logged-in subscribers.
+/ktantanim page, the public /hagim/* pages and the public series pages are read.
+Video streams are NOT touched here; the app resolves them at play time for logged-in
+subscribers.
 
 TSV format (one record per line, tab separated, UTF-8):
   T  <topCount>
   S  <setId> <slug> <title> <posterUrl> <episodeCount> <tags,comma,separated> [<totalViews>]
   N  <seasonNumber>              (0 = no season / "ללא עונה")
   E  <idxNumber> <episodeNumber> <title> [<views>]
-The trailing view counts are optional (older apps ignore extra columns).
+  X  <idxNumber> <title> <thumbUrl> [<views>]     (standalone holiday/extra videos)
+  H  <slug> <title> <posterUrl> <idx1,idx2,...>   (holiday collections)
+Trailing columns and X/H records are backward-compatible (older apps ignore them).
 
 View counts: series pages render an empty <span class="series-lesson-views"
 data-series-lesson-view-id="<idx>"> badge per episode and fill it in with the page's own
@@ -43,6 +46,17 @@ PARASHA = ["פרשיהו", "לקראת שבת", "תנך חי", "חוג תנך ע
 # Category names on the home page -> stable tag keys used by the app.
 CATEGORY_TAGS = {"קטנטנים": "ktantanim", "הכי נצפים": "popular", "פעולה": "action", "לימודי": "learning",
                  "טבע": "nature", "תיעודי": "documentary", "שעשועון": "quiz", "לוח השנה": "calendar"}
+# Dedicated public holiday pages (/hagim/<slug>) in Jewish calendar order.
+HOLIDAYS = [
+    ("NewYear", "ראש השנה"),
+    ("Tishrey", "סוכות"),
+    ("hanukkah", "חנוכה"),
+    ("Tubishvat", "ט״ו בשבט"),
+    ("Purim", "פורים"),
+    ("Pesach", "פסח"),
+    ("Atzmaut", "יום העצמאות"),
+    ("yomJerusalem", "יום ירושלים"),
+]
 
 S = requests.Session()
 S.headers["User-Agent"] = UA
@@ -82,6 +96,65 @@ def fetch_views(ids):
 
 def clean(x):
     return re.sub(r"[\t\r\n]+", " ", x).strip()
+
+
+def parse_holiday_page(slug, page_html, series_by_slug, ep_thumbs):
+    """Extract ordered episode IDs and any unlisted standalone videos from a /hagim/<slug> page."""
+    ep_ids = []
+    seen = set()
+    extras = {}
+    card_re = re.compile(r'<a\b[^>]*class="[^"]*media-card[^"]*"[^>]*>(.*?)</a>', re.S)
+    href_re = re.compile(r'href="([^"]+)"')
+    img_re = re.compile(r'<img[^>]+src="([^"]+)"')
+    strong_re = re.compile(r'<strong>(.*?)</strong>', re.S)
+
+    for m in card_re.finditer(page_html):
+        tag = m.group(0)
+        body = m.group(1)
+        hm = href_re.search(tag)
+        if not hm:
+            continue
+        href = html.unescape(hm.group(1)).strip()
+        im = img_re.search(body)
+        thumb = html.unescape(im.group(1)).split("?")[0].strip() if im else ""
+        sm = strong_re.search(body)
+        title = clean(strip(sm.group(1))) if sm else ""
+
+        # 1. Direct episode link: .../<idx>/v
+        ep_m = re.search(r"/(\d+)/v/?$", href)
+        if ep_m:
+            idx = int(ep_m.group(1))
+            if idx not in seen:
+                seen.add(idx)
+                ep_ids.append(idx)
+            if idx not in ep_thumbs and idx not in extras:
+                extras[idx] = {"idx": idx, "t": title or f"סרטון {idx}", "img": thumb}
+            continue
+
+        # 2. Direct MP4 link with IDX number (e.g. Purim page's 055627_IDX.mp4 / Idx 55803.mp4)
+        mp4_m = re.search(r"(?:idx[\s_]*(\d+)|(\d+)_idx)\.mp4$", href, re.I)
+        if mp4_m:
+            idx = int(mp4_m.group(1) or mp4_m.group(2))
+            if idx not in seen:
+                seen.add(idx)
+                ep_ids.append(idx)
+            if idx not in ep_thumbs and idx not in extras:
+                extras[idx] = {"idx": idx, "t": title or f"סרטון {idx}", "img": thumb}
+            continue
+
+        # 3. Whole-series link: https://meirkids.co.il/<slug>/v
+        ser_m = re.match(r"^(?:https?://meirkids\.co\.il)?/([^/]+)/v/?$", href)
+        if ser_m:
+            s_slug = clean(urllib.parse.unquote(ser_m.group(1)))
+            sr = series_by_slug.get(s_slug)
+            if sr:
+                for _, eps in sr["s"]:
+                    for e in eps:
+                        idx = e[0]
+                        if idx not in seen:
+                            seen.add(idx)
+                            ep_ids.append(idx)
+    return ep_ids, extras
 
 
 def main():
@@ -167,7 +240,55 @@ def main():
     if len(out) < 40 or total < 2000:
         sys.exit(f"sanity check failed: {len(out)} series / {total} episodes - not writing")
 
-    cat = {"v": 2, "top": 10, "series": out}
+    # Scrape the 8 public holiday pages (/hagim/*)
+    series_by_slug = {s["slug"]: s for s in out}
+    ep_thumbs = {}
+    for s in out:
+        for _, eps in s["s"]:
+            for e in eps:
+                ep_thumbs[e[0]] = f"{BASE}/uploadimages/{s['id']}/vod_kids_{e[0]}_nvb.jpg"
+
+    def fetch_holiday(item):
+        slug, title = item
+        try:
+            return slug, title, get(f"/hagim/{slug}")
+        except Exception as e:
+            print(f"warn: holiday {slug}: {e}", file=sys.stderr)
+            return slug, title, ""
+
+    with cf.ThreadPoolExecutor(4) as ex:
+        holiday_pages = list(ex.map(fetch_holiday, HOLIDAYS))
+
+    all_extras = {}
+    holidays_out = []
+    for slug, title, page_html in holiday_pages:
+        if not page_html:
+            continue
+        ep_ids, extras = parse_holiday_page(slug, page_html, series_by_slug, ep_thumbs)
+        for idx, info in extras.items():
+            all_extras.setdefault(idx, info)
+        if not ep_ids:
+            continue
+        poster = ""
+        for idx in ep_ids:
+            poster = ep_thumbs.get(idx) or (all_extras.get(idx) or {}).get("img", "")
+            if poster:
+                break
+        holidays_out.append({"slug": slug, "t": title, "p": poster, "eps": ep_ids})
+
+    extra_views = fetch_views(list(all_extras.keys())) if all_extras else {}
+    extras_out = []
+    for idx, info in all_extras.items():
+        extras_out.append({"idx": idx, "t": info["t"], "img": info["img"], "v": extra_views.get(idx, 0)})
+
+    # Verify every holiday episode resolves to either a series episode or a standalone extra
+    valid_ids = set(ep_thumbs.keys()) | set(all_extras.keys())
+    for h in holidays_out:
+        missing = [i for i in h["eps"] if i not in valid_ids]
+        if missing:
+            sys.exit(f"holiday {h['slug']} has unresolved episode IDs: {missing}")
+
+    cat = {"v": 3, "top": 10, "series": out, "extras": extras_out, "holidays": holidays_out}
     os.makedirs(OUT_DIR, exist_ok=True)
     with open(os.path.join(OUT_DIR, "catalog.json"), "w", encoding="utf-8") as f:
         json.dump(cat, f, ensure_ascii=False, separators=(",", ":"))
@@ -177,6 +298,10 @@ def main():
         for sn, eps in s["s"]:
             lines.append(f"N\t{sn}")
             lines.extend(f"E\t{idx}\t{num}\t{t}\t{v}" for idx, num, t, v in eps)
+    for ex in extras_out:
+        lines.append("\t".join(["X", str(ex["idx"]), ex["t"], ex["img"], str(ex["v"])]))
+    for h in holidays_out:
+        lines.append("\t".join(["H", h["slug"], h["t"], h["p"], ",".join(str(i) for i in h["eps"])]))
     tsv = "\n".join(lines) + "\n"
     for path in (os.path.join(OUT_DIR, "catalog.tsv"), ASSET):
         os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -186,7 +311,9 @@ def main():
     pa = [s["t"] for s in out if "parasha" in s["tags"]]
     nz = sum(1 for s in out for _, es in s["s"] for e in es if e[3] > 0)
     print(f"series with views={sum(1 for s in out if s['v'] > 0)} episodes with views={nz}")
-    print(f"series={len(out)} episodes={total} ktantanim={len(kt)} parasha={len(pa)} tsv_bytes={len(tsv.encode())}")
+    print(f"series={len(out)} episodes={total} extras={len(extras_out)} holidays={len(holidays_out)} ktantanim={len(kt)} parasha={len(pa)} tsv_bytes={len(tsv.encode())}")
+    for h in holidays_out:
+        print(f"  holiday {h['slug']} ({h['t']}): {len(h['eps'])} eps, poster={h['p']}")
     print("ktantanim:", ", ".join(kt))
     print("parasha:", ", ".join(pa))
 
